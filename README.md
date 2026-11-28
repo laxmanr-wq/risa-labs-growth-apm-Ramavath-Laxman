@@ -2,7 +2,8 @@
 
 **Author:** Ramavath Laxman  
 **Chosen City:** Bengaluru, India  
-**Primary Track:** Challenge A — Attendee Growth (with Cross-Dataset Sponsor Intelligence from Dataset B)
+**Primary Track:** Challenge A — Attendee Growth (with Cross-Dataset Sponsor Intelligence from Dataset B)  
+**Live App (Vercel):** https://risa-growth-center-laxman.vercel.app
 
 ---
 
