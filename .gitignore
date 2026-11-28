@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+growth-center/node_modules/
+growth-center/dist/
+growth-center/data/state.json
+*.log
