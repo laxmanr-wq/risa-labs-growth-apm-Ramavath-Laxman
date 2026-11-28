@@ -3,4 +3,6 @@ node_modules/
 growth-center/node_modules/
 growth-center/dist/
 growth-center/data/state.json
+.env
+growth-center/.env
 *.log
