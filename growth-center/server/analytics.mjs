@@ -1,20 +1,46 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { getStorageMode, loadState, resetState, saveState } from './storage.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../data');
-const SEED_ATTENDEE_PATH = path.join(DATA_DIR, 'seed_attendee.json');
-const SEED_SPONSOR_PATH = path.join(DATA_DIR, 'seed_sponsor.json');
+const RAW_BASE =
+  'https://raw.githubusercontent.com/laxmanr-wq/risa-labs-growth-apm-Ramavath-Laxman/main/growth-center/data';
 
-const seedAttendee = JSON.parse(fs.readFileSync(SEED_ATTENDEE_PATH, 'utf-8'));
-const seedSponsor = JSON.parse(fs.readFileSync(SEED_SPONSOR_PATH, 'utf-8'));
+let seedAttendee = null;
+let seedSponsor = null;
+
+async function fetchGzipJson(name) {
+  const gzPath = path.join(DATA_DIR, `${name}.gz`);
+  if (fs.existsSync(gzPath)) {
+    return JSON.parse(zlib.gunzipSync(fs.readFileSync(gzPath)).toString('utf-8'));
+  }
+  const rawPath = path.join(DATA_DIR, name);
+  if (fs.existsSync(rawPath)) {
+    return JSON.parse(fs.readFileSync(rawPath, 'utf-8'));
+  }
+  const resp = await fetch(`${RAW_BASE}/${name}.gz`);
+  if (!resp.ok) throw new Error(`Failed to fetch seed ${name}.gz: ${resp.status}`);
+  const buf = Buffer.from(await resp.arrayBuffer());
+  return JSON.parse(zlib.gunzipSync(buf).toString('utf-8'));
+}
+
+async function ensureSeedsLoaded() {
+  if (!seedAttendee || !seedSponsor) {
+    [seedAttendee, seedSponsor] = await Promise.all([
+      fetchGzipJson('seed_attendee.json'),
+      fetchGzipJson('seed_sponsor.json'),
+    ]);
+  }
+  return { attendee: seedAttendee, sponsor: seedSponsor };
+}
 
 export { getStorageMode, loadState, resetState, saveState };
 
-export function getSeedData() {
-  return { attendee: seedAttendee, sponsor: seedSponsor };
+export async function getSeedData() {
+  return ensureSeedsLoaded();
 }
 
 function endOfDayIST(dateStr) {
@@ -45,6 +71,7 @@ export function evaluateCampaignDecision(metrics) {
 }
 
 export async function computeAttendeeAnalytics({ asOfDate = '2025-04-20', attribution = 'first_touch' } = {}) {
+  await ensureSeedsLoaded();
   const state = await loadState();
   const cutoff = endOfDayIST(asOfDate);
 
@@ -393,6 +420,7 @@ export async function computeAttendeeAnalytics({ asOfDate = '2025-04-20', attrib
 }
 
 export async function computeSponsorAnalytics({ asOfDate = '2025-04-20' } = {}) {
+  await ensureSeedsLoaded();
   const state = await loadState();
   const cutoff = endOfDayIST(asOfDate);
 

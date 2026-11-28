@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "data/{seed_attendee.json,seed_sponsor.json}"
+      "includeFiles": "data/*.gz"
     }
   },
   "rewrites": [
