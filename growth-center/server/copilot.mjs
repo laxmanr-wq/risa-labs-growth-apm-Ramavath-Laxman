@@ -67,9 +67,9 @@ function findMentionedCampaigns(q, campaigns, sponsorCampaigns) {
   return { matchedAtt, matchedSpo };
 }
 
-function runLocalAnalyst({ message, history = [], asOfDate = '2025-04-20', attribution = 'first_touch' }) {
-  const att = computeAttendeeAnalytics({ asOfDate, attribution });
-  const spo = computeSponsorAnalytics({ asOfDate });
+async function runLocalAnalyst({ message, history = [], asOfDate = '2025-04-20', attribution = 'first_touch' }) {
+  const att = await computeAttendeeAnalytics({ asOfDate, attribution });
+  const spo = await computeSponsorAnalytics({ asOfDate });
   const s = att.summary;
   const q = message.trim();
   const lower = q.toLowerCase();
@@ -156,7 +156,7 @@ function runLocalAnalyst({ message, history = [], asOfDate = '2025-04-20', attri
     } else if (/reallocate|shift|move/i.test(lower)) {
       const fromCamp = matchedAtt[0] || att.campaigns.find((c) => c.campaign_id === 'C02') || worst;
       const toCamp = matchedAtt[1] || att.campaigns.find((c) => c.campaign_id === 'C04') || best;
-      const sim = simulateBudgetReallocation({ fromId: fromCamp.campaign_id, toId: toCamp.campaign_id, amountInr: shiftAmt });
+      const sim = await simulateBudgetReallocation({ fromId: fromCamp.campaign_id, toId: toCamp.campaign_id, amountInr: shiftAmt });
       proposedActions.push({
         id: `ACT-${Date.now()}-1`,
         type: 'REALLOCATE_BUDGET',
@@ -417,18 +417,18 @@ export async function runCopilotChat({ message, history = [], asOfDate = '2025-0
   // Always guard unanswerable/missing-data questions deterministically first
   const missing = detectMissingData(message);
   if (missing) {
-    return runLocalAnalyst({ message, history, asOfDate, attribution });
+    return await runLocalAnalyst({ message, history, asOfDate, attribution });
   }
 
   const effectiveKey = apiKey || process.env.GEMINI_API_KEY;
   if (!effectiveKey) {
-    return runLocalAnalyst({ message, history, asOfDate, attribution });
+    return await runLocalAnalyst({ message, history, asOfDate, attribution });
   }
 
   // Optional live Gemini synthesis grounded strictly on live state JSON
   try {
-    const att = computeAttendeeAnalytics({ asOfDate, attribution });
-    const spo = computeSponsorAnalytics({ asOfDate });
+    const att = await computeAttendeeAnalytics({ asOfDate, attribution });
+    const spo = await computeSponsorAnalytics({ asOfDate });
     const context = {
       asOfDate,
       attribution,
@@ -494,11 +494,11 @@ export async function runCopilotChat({ message, history = [], asOfDate = '2025-0
     );
 
     if (!resp.ok) {
-      return runLocalAnalyst({ message, asOfDate, attribution });
+      return await runLocalAnalyst({ message, history, asOfDate, attribution });
     }
     const data = await resp.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return runLocalAnalyst({ message, asOfDate, attribution });
+    if (!rawText) return await runLocalAnalyst({ message, history, asOfDate, attribution });
     const parsed = JSON.parse(rawText);
     return {
       mode: 'gemini-grounded',
@@ -509,12 +509,12 @@ export async function runCopilotChat({ message, history = [], asOfDate = '2025-0
       proposedActions: Array.isArray(parsed.proposedActions) ? parsed.proposedActions : [],
     };
   } catch {
-    return runLocalAnalyst({ message, asOfDate, attribution });
+    return await runLocalAnalyst({ message, history, asOfDate, attribution });
   }
 }
 
-export function executeCopilotAction(action) {
-  const state = loadState();
+export async function executeCopilotAction(action) {
+  const state = await loadState();
   const now = new Date().toISOString();
   const { type, payload = {} } = action;
 
@@ -535,7 +535,7 @@ export function executeCopilotAction(action) {
     };
     state.tasks.unshift(newTask);
     state.auditLog.push({ timestamp: now, actor: 'AI Copilot (Confirmed)', action: 'CREATE_TASK', detail: newTask.title });
-    saveState(state);
+    await saveState(state);
     return { ok: true, message: `Created task ${newTask.id}: ${newTask.title}`, task: newTask };
   }
 
@@ -554,7 +554,7 @@ export function executeCopilotAction(action) {
       action: 'UPDATE_CAMPAIGN',
       detail: `${cid} → status=${payload.status || 'unchanged'}`,
     });
-    saveState(state);
+    await saveState(state);
     return { ok: true, message: `Updated campaign ${cid}` };
   }
 
@@ -598,7 +598,7 @@ export function executeCopilotAction(action) {
       action: 'REALLOCATE_BUDGET',
       detail: `Shifted ${fmtInr(amt)} from ${fromId} to ${toId}`,
     });
-    saveState(state);
+    await saveState(state);
     return { ok: true, message: `Reallocated ${fmtInr(amt)} from ${fromId} to ${toId} and updated live analytics.` };
   }
 
@@ -613,7 +613,7 @@ export function executeCopilotAction(action) {
       action: 'UPDATE_TARGET',
       detail: JSON.stringify(payload),
     });
-    saveState(state);
+    await saveState(state);
     return { ok: true, message: `Updated live target configuration.` };
   }
 

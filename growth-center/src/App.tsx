@@ -33,6 +33,7 @@ export default function App() {
   const [attribution, setAttribution] = useState<'first_touch' | 'checkin_touch'>('first_touch');
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [sponsors, setSponsors] = useState<SponsorData | null>(null);
+  const [storageMode, setStorageMode] = useState<string>('local-file');
   const [copilotOpen, setCopilotOpen] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -78,14 +79,17 @@ export default function App() {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [dRes, sRes] = await Promise.all([
+      const [dRes, sRes, hRes] = await Promise.all([
         fetch(`/api/dashboard?asOfDate=${asOfDate}&attribution=${attribution}`),
         fetch(`/api/sponsors?asOfDate=${asOfDate}`),
+        fetch('/api/health'),
       ]);
       const dData: DashboardData = await dRes.json();
       const sData: SponsorData = await sRes.json();
+      const hData = await hRes.json();
       setDashboard(dData);
       setSponsors(sData);
+      if (hData?.storage) setStorageMode(hData.storage);
       setTargetForm({
         identified_external_people_goal: dData.target.identified_external_people_goal,
         registration_goal: dData.target.registration_goal,
@@ -243,6 +247,13 @@ export default function App() {
                   <h1 className="text-base font-bold text-white">CampusFest 2025 · Growth Command Center</h1>
                   <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
                     Bengaluru · Challenge A
+                  </span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
+                    storageMode === 'supabase'
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                      : 'bg-slate-800 border-slate-700 text-slate-300'
+                  }`}>
+                    {storageMode === 'supabase' ? 'DB: Supabase Postgres' : storageMode === 'tmp-ephemeral' ? 'DB: Serverless Tmp' : 'DB: Local JSON'}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">

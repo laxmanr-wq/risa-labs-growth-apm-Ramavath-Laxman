@@ -121,9 +121,16 @@ cd "growth-center" && npm run dev:server
 cd "growth-center" && npm run dev:client
 ```
 
-### Public Demo Link Options
-- **Render (Free Plan via `growth-center/render.yaml`):** Push `growth-center/` to GitHub and connect as a Render Blueprint (`npm install && npm run build`, start `npm start`).
-- **Instant Local Tunnel (`cloudflared`):** While `npm start` is running on port `3001`, run `cloudflared tunnel --url http://localhost:3001` for a temporary public HTTPS demo URL.
+### Public Cloud Deployment (Vercel + Supabase PostgreSQL)
+1. **Create Supabase Database:**
+   - Create a free project at [supabase.com](https://supabase.com), open **SQL Editor**, and run [`growth-center/supabase/schema.sql`](./growth-center/supabase/schema.sql) (creates `growth_config`, `campaign_overrides`, `growth_tasks`, `sponsor_opp_overrides`, and `growth_audit_log`).
+   - Copy your `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_ANON_KEY`).
+2. **Deploy to Vercel:**
+   - Import `laxmanr-wq/risa-labs-growth-apm-Ramavath-Laxman` in [vercel.com/new](https://vercel.com/new).
+   - Set **Root Directory** to `growth-center` (uses [`growth-center/vercel.json`](./growth-center/vercel.json) + serverless entry [`growth-center/api/index.mjs`](./growth-center/api/index.mjs)).
+   - Add environment variables `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (and optional `GEMINI_API_KEY`).
+   - Click **Deploy** — the header badge automatically switches to `DB: Supabase Postgres`.
+- **Render Alternative:** Connect repo root on [render.com](https://render.com) via [`render.yaml`](./render.yaml).
 
 ---
 
