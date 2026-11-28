@@ -1,9 +1,11 @@
 # CampusFest 2025 — Growth Strategy & Command Center
 
-**Author:** Ramavath Laxman  
+**Author:** Ramavath Laxman (`23MT10041`)  
 **Chosen City:** Bengaluru, India  
 **Primary Track:** Challenge A — Attendee Growth (with Cross-Dataset Sponsor Intelligence from Dataset B)  
-**Live App (Vercel):** https://risa-growth-center-laxman.vercel.app
+**Live App (Vercel):** https://risa-growth-center-laxman.vercel.app  
+**GitHub Repository:** https://github.com/laxmanr-wq/risa-labs-growth-apm-Ramavath-Laxman  
+**Supabase Project:** `campusfest-growth-center` (`rcxoeqwiupnrpjnsiyae`, `ap-south-1`)
 
 ---
 
@@ -143,6 +145,8 @@ cd "growth-center" && npm run dev:client
 | **Tailwind CSS v4 + Lucide React** | Open-source (MIT / ISC) | [tailwindcss.com](https://tailwindcss.com) | Used for dark command-center styling & UI icons. |
 | **Node.js v26 + Express 4** | Open-source (MIT) | [expressjs.com](https://expressjs.com) | Built custom analytics, snapshot time-travel, budget simulator, persistence (`state.json`), and grounded AI Copilot engine (`server/analytics.mjs`, `server/copilot.mjs`). |
 | **Google Gemini API (`gemini-2.5-flash`)** | Free Tier (Optional) | [aistudio.google.com](https://aistudio.google.com) | Optional browser-stored key integration for open-ended synthesis; zero-key deterministic grounded analyst runs by default and passes all verification tests. |
+| **Supabase PostgreSQL (`@supabase/supabase-js`)** | Free Tier | [supabase.com](https://supabase.com) | Created project `rcxoeqwiupnrpjnsiyae`; built relational schema [`growth-center/supabase/schema.sql`](./growth-center/supabase/schema.sql) and dual-mode adapter (`server/storage.mjs`) with local/tmp fallback. |
+| **Vercel Serverless + Vite Hosting** | Hobby (Free) | [vercel.com](https://vercel.com) | Deployed live to [risa-growth-center-laxman.vercel.app](https://risa-growth-center-laxman.vercel.app) via [`vercel.json`](./growth-center/vercel.json) & [`api/index.mjs`](./growth-center/api/index.mjs); verified `HTTP 200` on `/`, `/api/health`, `/api/dashboard`, `/api/sponsors`, and `/api/copilot/chat`. |
 | **Python 3 (`zipfile`/`xml`) + Google Chrome Headless** | Standard / Local Free | Assignment Excel workbooks | Built `scripts/extract_datasets.py` to parse & deduplicate `Attendee Dataset.xlsx` & `Sponsor Dataset.xlsx`; rendered `RISA_Growth_Strategy_3_Slides.pdf` (verified 3 pages). |
 
 ### Source Files Referenced

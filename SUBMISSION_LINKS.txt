@@ -1,0 +1,15 @@
+RISA Labs Growth APM Assignment — Submission Package
+Candidate: Ramavath Laxman (23MT10041)
+
+1. Three-Slide Strategy PDF:
+   File inside ZIP: RISA_Growth_Strategy_3_Slides.pdf
+
+2. Working Growth Center + Embedded AI Copilot:
+   Live Vercel URL: https://risa-growth-center-laxman.vercel.app
+   Source Folder inside ZIP: growth-center/
+   GitHub Repository: https://github.com/laxmanr-wq/risa-labs-growth-apm-Ramavath-Laxman
+   Supabase Project Ref: rcxoeqwiupnrpjnsiyae (ap-south-1)
+   Schema File: growth-center/supabase/schema.sql
+
+3. README & Methodology:
+   File inside ZIP: README.md

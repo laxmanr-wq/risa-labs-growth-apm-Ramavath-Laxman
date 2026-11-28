@@ -6,3 +6,4 @@ growth-center/data/state.json
 .env
 growth-center/.env
 *.log
+*.zip
